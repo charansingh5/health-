@@ -1,0 +1,31 @@
+<h2>Doctor Dashboard</h2>
+
+{% if new_count is defined and new_count > 0 %}
+    <p>New Appointments: {{ new_count }}</p>
+{% endif %}
+
+<table border="1">
+<tr>
+    <th>Patient</th>
+    <th>Doctor</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for row in appointments %}
+<tr>
+    <td>{{ row[1] }}</td>
+    <td>{{ row[2] }}</td>
+    <td>{{ row[3] }}</td>
+    <td>{{ row[4] }}</td>
+    <td>{{ row[5] }}</td>
+
+    <td>
+        <a href="/approve/{{ row[0] }}">Accept</a>
+        <a href="/reject/{{ row[0] }}">Reject</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
