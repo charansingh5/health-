@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Health Goals</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="d-flex justify-content-between align-items-center">
+
+        <h3>Welcome {{ name }}</h3>
+
+        <a href="/dashboard" class="btn btn-secondary">
+            Dashboard
+        </a>
+
+    </div>
+
+
+    <h2 class="text-success mt-4">
+        🎯 Health Goals
+    </h2>
+
+
+    <!-- ================= ADD GOAL ================= -->
+
+    <div class="card mt-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                Add New Health Goal
+            </h5>
+        </div>
+
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                <div class="row">
+
+                    <!-- Goal Name -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Goal Name
+                        </label>
+
+                        <input type="text"
+                               name="goal_name"
+                               class="form-control"
+                               placeholder="Example: Weight Loss"
+                               required>
+
+                    </div>
+
+
+                    <!-- Target -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Target
+                        </label>
+
+                        <input type="number"
+                               step="0.01"
+                               name="target"
+                               class="form-control"
+                               placeholder="Example: 70"
+                               required>
+
+                    </div>
+
+
+                    <!-- Unit -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Unit
+                        </label>
+
+                        <select name="unit"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Select Unit
+                            </option>
+
+                            <option value="kg">
+                                kg
+                            </option>
+
+                            <option value="steps">
+                                Steps
+                            </option>
+
+                            <option value="hours">
+                                Hours
+                            </option>
+
+                            <option value="bpm">
+                                BPM
+                            </option>
+
+                            <option value="mg/dL">
+                                mg/dL
+                            </option>
+
+                            <option value="%">
+                                %
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Start Date -->
+
+                    <div class="col-md-3 mb-3">
+
+                        <label class="form-label">
+                            Start Date
+                        </label>
+
+                        <input type="date"
+                               name="start_date"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+
+                    <!-- End Date -->
+
+                    <div class="col-md-3 mb-3">
+
+                        <label class="form-label">
+                            End Date
+                        </label>
+
+                        <input type="date"
+                               name="end_date"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Add Button -->
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    ➕ Add Goal
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ================= GOALS LIST ================= -->
+
+    <h4 class="mt-5">
+        My Health Goals
+    </h4>
+
+
+    {% if goals %}
+
+        <div class="row mt-3">
+
+            {% for goal in goals %}
+
+                <div class="col-md-6 mb-4">
+
+                    <div class="card shadow-sm">
+
+                        <div class="card-body">
+
+
+                            <!-- Goal Name -->
+
+                            <h5 class="card-title">
+
+                                🎯 {{ goal[1] }}
+
+                            </h5>
+
+
+                            <!-- Target -->
+
+                            <p>
+
+                                <strong>
+                                    Target:
+                                </strong>
+
+                                {{ goal[2] }}
+                                {{ goal[4] }}
+
+                            </p>
+
+
+                            <!-- Current Progress -->
+
+                            <p>
+
+                                <strong>
+                                    Progress:
+                                </strong>
+
+                                {{ goal[3] }}
+                                {{ goal[4] }}
+
+                            </p>
+
+
+                            <!-- ================= PROGRESS BAR ================= -->
+
+                            <div class="progress mb-3"
+                                 style="height: 25px;">
+
+                                <div class="progress-bar bg-success"
+                                     role="progressbar">
+
+                                    {{ goal[8] }}%
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Start Date -->
+
+                            <p>
+
+                                <strong>
+                                    Start:
+                                </strong>
+
+                                {{ goal[5] }}
+
+                            </p>
+
+
+                            <!-- End Date -->
+
+                            <p>
+
+                                <strong>
+                                    End:
+                                </strong>
+
+                                {{ goal[6] }}
+
+                            </p>
+
+
+                            <!-- ================= STATUS ================= -->
+
+                            {% if goal[7] == 'Completed' %}
+
+                                <span class="badge bg-success">
+
+                                    ✅ Completed
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    🔄 In Progress
+
+                                </span>
+
+                            {% endif %}
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+        <!-- No Goals -->
+
+        <div class="alert alert-info mt-3">
+
+            No health goals added yet.
+
+        </div>
+
+    {% endif %}
+
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <hr class="mt-5">
+
+    <p class="text-center">
+
+        Smart Patient Health Monitoring System
+
+    </p>
+
+
+</div>
+
+</body>
+</html>

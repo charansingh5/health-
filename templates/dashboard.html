@@ -26,7 +26,55 @@
             </div>
         </div>
     </div>
+    <!-- ================= HEALTH GOALS ================= -->
+    <h3 class="mt-5">🎯 My Health Goals</h3>
 
+    {% if goals %}
+
+        {% for goal in goals %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>{{ goal[1] }}</h5>
+
+                <p>
+                    <strong>Target:</strong>
+                    {{ goal[2] }} {{ goal[4] }}
+                </p>
+
+                <p>
+                    <strong>Progress:</strong>
+                    {{ goal[3] }} {{ goal[4] }}
+                </p>
+
+                <p>
+                    <strong>Start Date:</strong>
+                    {{ goal[5] }}
+                </p>
+
+                <p>
+                    <strong>End Date:</strong>
+                    {{ goal[6] }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ goal[7] }}
+                </p>
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+            No health goals added yet.
+        </div>
+
+    {% endif %}
     <!-- ================= APPOINTMENTS ================= -->
     <h3 class="mt-5">My Appointments</h3>
 
@@ -74,6 +122,10 @@
         <a href="/add_health" class="btn btn-primary">Add Health Data</a>
         <a href="/upload_record" class="btn btn-warning">Upload Report</a>
         <a href="/medicines" class="btn btn-info">Medicines</a>
+        <a href="/health_goals" class="btn btn-success">
+    🎯 Health Goals
+</a>
+        <a href="/health_history" class="btn btn-secondary">📅 Health History</a>
         <a href="/appointment" class="btn btn-success">Book Appointment</a>
         <a href="/doctor_dashboard" class="btn btn-dark">Doctor Panel</a>
     </div>

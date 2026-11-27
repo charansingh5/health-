@@ -67,7 +67,12 @@ def login():
 
 @app.route('/add_health', methods=['GET', 'POST'])
 def add_health():
+
+    if 'user_id' not in session:
+        return redirect('/login')
+
     if request.method == 'POST':
+
         heart = request.form['heart_rate']
         bp = request.form['blood_pressure']
         sugar = request.form['sugar_level']
@@ -75,15 +80,58 @@ def add_health():
         oxygen = request.form['oxygen_level']
 
         cur = mysql.connection.cursor()
+
         cur.execute("""
-            INSERT INTO health_records(user_id, heart_rate, bp, sugar, temp, oxygen)
-            VALUES (%s,%s,%s,%s,%s,%s)
-        """, (session['user_id'], heart, bp, sugar, temp, oxygen))
+            INSERT INTO health_data
+            (user_id, heart_rate, blood_pressure, sugar_level, temperature, oxygen_level)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """,
+        (
+            session['user_id'],
+            heart,
+            bp,
+            sugar,
+            temp,
+            oxygen
+        ))
+
         mysql.connection.commit()
+        cur.close()
 
         return redirect('/dashboard')
 
     return render_template('add_health.html')
+# Health History
+@app.route('/health_history')
+def health_history():
+
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    cur = mysql.connection.cursor()
+
+    cur.execute("""
+        SELECT health_id,
+               heart_rate,
+               blood_pressure,
+               sugar_level,
+               temperature,
+               oxygen_level,
+               record_date
+        FROM health_data
+        WHERE user_id=%s
+        ORDER BY record_date DESC
+    """, (session['user_id'],))
+
+    records = cur.fetchall()
+
+    cur.close()
+
+    return render_template(
+        'health_history.html',
+        records=records,
+        name=session['name']
+    )
 
 @app.route('/upload_record', methods=['GET', 'POST'])
 def upload_record():
@@ -100,22 +148,65 @@ def upload_record():
 
 @app.route('/medicines', methods=['GET', 'POST'])
 def medicines():
+
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    cur = mysql.connection.cursor()
+
     if request.method == 'POST':
+
         name = request.form['medicine_name']
         dosage = request.form['dosage']
-        time = request.form['reminder_time']
+        reminder_time = request.form['reminder_time']
+        frequency = request.form['frequency']
+        start_date = request.form['start_date']
+        end_date = request.form['end_date']
 
-        cur = mysql.connection.cursor()
         cur.execute("""
-            INSERT INTO medicines(user_id, name, dosage, reminder_time)
-            VALUES (%s,%s,%s,%s)
-        """, (session['user_id'], name, dosage, time))
+            INSERT INTO medicines
+            (user_id, medicine_name, dosage, reminder_time,
+             frequency, start_date, end_date, status)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, 'Active')
+        """,
+        (
+            session['user_id'],
+            name,
+            dosage,
+            reminder_time,
+            frequency,
+            start_date,
+            end_date
+        ))
+
         mysql.connection.commit()
+        cur.close()
 
-        return redirect('/dashboard')
+        return redirect('/medicines')
 
-    return render_template('medicines.html')
+    cur.execute("""
+        SELECT medicine_id,
+               medicine_name,
+               dosage,
+               reminder_time,
+               frequency,
+               start_date,
+               end_date,
+               status
+        FROM medicines
+        WHERE user_id=%s
+        ORDER BY reminder_time
+    """, (session['user_id'],))
 
+    medicines_list = cur.fetchall()
+
+    cur.close()
+
+    return render_template(
+        'medicines.html',
+        medicines=medicines_list,
+        name=session['name']
+    )
 @app.route('/edit/<int:id>', methods=['GET', 'POST'])
 def edit_health(id):
     cur = mysql.connection.cursor()
@@ -192,6 +283,7 @@ def dashboard():
     """, (session['name'],))
 
     appointments = cur.fetchall()
+    
 
     cur.close()
 
@@ -318,6 +410,62 @@ def delete_appointment(id):
     cur.close()
 
     return redirect('/dashboard')
+@app.route('/health_goals', methods=['GET', 'POST'])
+def health_goals():
+
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    cur = mysql.connection.cursor()
+
+    if request.method == 'POST':
+
+        goal_name = request.form['goal_name']
+        target = request.form['target']
+        unit = request.form['unit']
+        start_date = request.form['start_date']
+        end_date = request.form['end_date']
+
+        cur.execute("""
+            INSERT INTO health_goals
+            (user_id, goal_name, target, progress, unit,
+             start_date, end_date, status)
+            VALUES (%s, %s, %s, 0, %s, %s, %s, 'In Progress')
+        """,
+        (
+            session['user_id'],
+            goal_name,
+            target,
+            unit,
+            start_date,
+            end_date
+        ))
+
+        mysql.connection.commit()
+
+    cur.execute("""
+        SELECT goal_id,
+               goal_name,
+               target,
+               progress,
+               unit,
+               start_date,
+               end_date,
+               status
+        FROM health_goals
+        WHERE user_id=%s
+        ORDER BY end_date
+    """, (session['user_id'],))
+
+    goals = cur.fetchall()
+
+    cur.close()
+
+    return render_template(
+        'health_goals.html',
+        goals=goals,
+        name=session['name']
+    )
 
 # Logout
 @app.route('/logout')
